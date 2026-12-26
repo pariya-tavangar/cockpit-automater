@@ -16,6 +16,8 @@ LOGIN_URL = (
     "https://api.mydot.one/mydot/cockpit/login/"
     "?next=/mydot/cockpit/"
 )
+DASHBOARD_URL = "https://api.mydot.one/mydot/cockpit/support/supportconversation/"
+
 
 with sync_playwright() as p:
 
@@ -56,22 +58,29 @@ with sync_playwright() as p:
         'input[name="password"]'
     ).press("Enter")
 
-    page.wait_for_timeout(3000)
+    page.wait_for_timeout(8000)
 
     if page.locator("#login-form").count() == 0:
 
         print("[SUCCESS] Logged into MyDot!")
 
+        print("[+] Opening support conversations...")
+
+        page.goto(DASHBOARD_URL)
+
+        page.wait_for_load_state("networkidle")
+
+        print("[SUCCESS] Support conversations loaded!")
+        print("[+] Current URL:", page.url)
+
+    # Save authenticated session
         context.storage_state(
-            path="mydot_session.json"
-        )
+        path="mydot_session.json"
+    )
 
         print("[+] Session saved!")
 
     else:
 
         print("[FAILED] Django login unsuccessful.")
-
         print(page.locator("body").inner_text()[:1500])
-
-    browser.close()
